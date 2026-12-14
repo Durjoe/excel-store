@@ -2,11 +2,11 @@
 const SETTINGS = {
   storeName: "Excel Store BD",
   tagline: "তৈরি Excel প্রজেক্ট, কিনুন সহজে বিকাশ / নগদ / রকেটে",
-  whatsapp: "8801XXXXXXXXX",   // আপনার WhatsApp নম্বর, শুরুতে 880 দিয়ে, + বা 0 ছাড়া
+  whatsapp: "8801940446723",   // আপনার WhatsApp নম্বর, শুরুতে 880 দিয়ে, + বা 0 ছাড়া
   payment: {
-    bkash:  "01XXXXXXXXX",     // বিকাশ পার্সোনাল নম্বর
-    nagad:  "01XXXXXXXXX",     // নগদ পার্সোনাল নম্বর
-    rocket: "01XXXXXXXXXX"     // রকেট নম্বর
+    bkash:  "01889423856",     // বিকাশ পার্সোনাল নম্বর
+    nagad:  "01521777916",     // নগদ পার্সোনাল নম্বর
+    rocket: "019404467231"     // রকেট নম্বর
   }
 };
 
