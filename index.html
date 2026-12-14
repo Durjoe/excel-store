@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Store BD</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans Bengali","Segoe UI",Arial,sans-serif;background:#f4f7f5;color:#1f2937;line-height:1.6}
+  header{background:linear-gradient(135deg,#0f7b3f,#14a35a);color:#fff;text-align:center;padding:36px 16px}
+  header h1{font-size:28px;margin-bottom:6px}
+  header p{opacity:.92;font-size:15px}
+  main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;flex-direction:column}
+  .card .icon{font-size:30px;margin-bottom:8px}
+  .card h3{font-size:17px;margin-bottom:6px}
+  .card p{font-size:14px;color:#4b5563;flex:1;margin-bottom:14px}
+  .card .row{display:flex;align-items:center;justify-content:space-between}
+  .price{font-size:20px;font-weight:700;color:#0f7b3f}
+  .btn{background:#0f7b3f;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer;font-family:inherit}
+  .btn:hover{background:#0b6232}
+  footer{text-align:center;color:#6b7280;font-size:13px;padding:20px}
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+  #modal.show{display:flex}
+  .box{background:#fff;border-radius:16px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+  .box h2{font-size:19px;margin-bottom:2px}
+  .box .sub{color:#0f7b3f;font-weight:700;margin-bottom:14px}
+  .label{font-size:14px;font-weight:600;margin:12px 0 6px}
+  .methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .m{border:2px solid #e5e7eb;border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer;background:#fff;font-family:inherit;font-size:14px;font-weight:600}
+  .m.active{color:#fff}
+  .m[data-k="bkash"].active{background:#e2136e;border-color:#e2136e}
+  .m[data-k="nagad"].active{background:#f6921e;border-color:#f6921e}
+  .m[data-k="rocket"].active{background:#8c3494;border-color:#8c3494}
+  .paybox{background:#f0fdf4;border:1px dashed #14a35a;border-radius:10px;padding:12px;margin-top:12px;font-size:14px}
+  .paybox .num{font-size:20px;font-weight:700;letter-spacing:1px}
+  .copy{margin-left:8px;border:1px solid #14a35a;background:#fff;color:#0f7b3f;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px;font-family:inherit}
+  input{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;font-family:inherit}
+  .actions{display:flex;gap:10px;margin-top:16px}
+  .actions .btn{flex:1}
+  .btn.gray{background:#e5e7eb;color:#374151}
+  .btn.gray:hover{background:#d1d5db}
+  .note{font-size:12.5px;color:#6b7280;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="storeName"></h1>
+  <p id="tagline"></p>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>© <span id="year"></span> <span id="footName"></span> | পেমেন্ট নিশ্চিত হলে ফাইল WhatsApp এ পাঠানো হবে</footer>
+
+<!-- কেনার ফর্ম -->
+<div id="modal">
+  <div class="box">
+    <h2 id="mName"></h2>
+    <div class="sub" id="mPrice"></div>
+
+    <div class="label">১) পেমেন্ট মাধ্যম বেছে নিন</div>
+    <div class="methods">
+      <button type="button" class="m active" data-k="bkash">বিকাশ</button>
+      <button type="button" class="m" data-k="nagad">নগদ</button>
+      <button type="button" class="m" data-k="rocket">রকেট</button>
+    </div>
+
+    <div class="paybox">
+      নিচের নম্বরে <b id="mAmount"></b> <b>Send Money</b> করুন:<br>
+      <span class="num" id="payNum"></span>
+      <button type="button" class="copy" id="copyBtn">কপি</button>
+    </div>
+
+    <div class="label">২) পেমেন্টের তথ্য দিন</div>
+    <input id="fName" placeholder="আপনার নাম" style="margin-bottom:8px">
+    <input id="fPhone" placeholder="আপনার WhatsApp নম্বর" inputmode="numeric" style="margin-bottom:8px">
+    <input id="fSender" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন" inputmode="numeric" style="margin-bottom:8px">
+    <input id="fTrx" placeholder="Transaction ID (TrxID)">
+
+    <div class="actions">
+      <button type="button" class="btn gray" id="cancelBtn">বাতিল</button>
+      <button type="button" class="btn" id="sendBtn">WhatsApp এ পাঠান</button>
+    </div>
+    <p class="note">বাটনে ক্লিক করলে WhatsApp এ তথ্যসহ মেসেজ তৈরি হবে। আমরা পেমেন্ট যাচাই করে ফাইল পাঠিয়ে দেব।</p>
+  </div>
+</div>
+
+<script src="products.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const money = n => "৳" + Number(n).toLocaleString("bn-BD");
+  const METHOD_NAME = { bkash: "বিকাশ", nagad: "নগদ", rocket: "রকেট" };
+  let current = null, method = "bkash";
+
+  // হেডার ও ফুটার
+  document.title = SETTINGS.storeName;
+  $("storeName").textContent = SETTINGS.storeName;
+  $("tagline").textContent = SETTINGS.tagline;
+  $("footName").textContent = SETTINGS.storeName;
+  $("year").textContent = new Date().getFullYear();
+
+  // প্রোডাক্ট কার্ড
+  $("grid").innerHTML = PRODUCTS.map(p => `
+    <div class="card">
+      <div class="icon">📊</div>
+      <h3>${p.name}</h3>
+      <p>${p.desc}</p>
+      <div class="row">
+        <span class="price">${money(p.price)}</span>
+        <button class="btn" data-id="${p.id}">কিনুন</button>
+      </div>
+    </div>`).join("");
+
+  $("grid").addEventListener("click", e => {
+    const b = e.target.closest("button[data-id]");
+    if (b) openBuy(Number(b.dataset.id));
+  });
+
+  function setMethod(k) {
+    method = k;
+    document.querySelectorAll(".m").forEach(x => x.classList.toggle("active", x.dataset.k === k));
+    $("payNum").textContent = SETTINGS.payment[k];
+  }
+
+  function openBuy(id) {
+    current = PRODUCTS.find(p => p.id === id);
+    $("mName").textContent = current.name;
+    $("mPrice").textContent = "দাম: " + money(current.price);
+    $("mAmount").textContent = money(current.price);
+    ["fName", "fPhone", "fSender", "fTrx"].forEach(i => $(i).value = "");
+    setMethod("bkash");
+    $("modal").classList.add("show");
+  }
+
+  function closeBuy() { $("modal").classList.remove("show"); }
+
+  document.querySelectorAll(".m").forEach(b => b.addEventListener("click", () => setMethod(b.dataset.k)));
+  $("cancelBtn").addEventListener("click", closeBuy);
+  $("modal").addEventListener("click", e => { if (e.target.id === "modal") closeBuy(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeBuy(); });
+
+  $("copyBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(SETTINGS.payment[method]);
+      $("copyBtn").textContent = "কপি হয়েছে ✓";
+      setTimeout(() => $("copyBtn").textContent = "কপি", 1500);
+    } catch (e) { alert("নম্বরটি হাতে লিখে নিন: " + SETTINGS.payment[method]); }
+  });
+
+  $("sendBtn").addEventListener("click", () => {
+    const name = $("fName").value.trim();
+    const phone = $("fPhone").value.trim();
+    const sender = $("fSender").value.trim();
+    const trx = $("fTrx").value.trim();
+    if (!name || !phone || !sender || trx.length < 6) {
+      alert("অনুগ্রহ করে সব তথ্য সঠিকভাবে পূরণ করুন (TrxID কমপক্ষে ৬ অক্ষর)।");
+      return;
+    }
+    const msg =
+`আসসালামু আলাইকুম, আমি এই প্রোডাক্টটি কিনেছি:
+প্রোডাক্ট: ${current.name}
+দাম: ${money(current.price)}
+পেমেন্ট মাধ্যম: ${METHOD_NAME[method]}
+আমার নাম: ${name}
+আমার WhatsApp: ${phone}
+যে নম্বর থেকে পাঠিয়েছি: ${sender}
+TrxID: ${trx}`;
+    window.open("https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
+    closeBuy();
+  });
+</script>
+</body>
+</html>
